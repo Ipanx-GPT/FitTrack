@@ -11,6 +11,9 @@ import java.io.ObjectInputStream;
 import java.io.IOException;
 import java.io.FileNotFoundException;
 import java.util.Scanner;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 public class FitTrack {
 
@@ -301,5 +304,14 @@ public class FitTrack {
 
         System.out.println(
                 "===== AKHIR RIWAYAT AKTIVITAS =====");
+    }
+    
+    public List<Latihan> getDaftarLatihan() {
+        return Collections.unmodifiableList(daftarLatihan);
+    }
+    
+    public List<Pengguna> getDaftarPengguna() {
+        return Collections.unmodifiableList(
+                new ArrayList<>(dataPengguna.values()));
     }
 }
