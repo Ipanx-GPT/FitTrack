@@ -1,68 +1,63 @@
 package com.mycompany.fittracks;
 
 import java.io.Serializable;
+import java.time.LocalDate;
 
-public abstract class Latihan
-        implements DapatDilacak, DapatDiberiTarget, Serializable {
-
+public abstract class Latihan implements DapatDiberiTarget, DapatDilacak, Serializable {
     private static final long serialVersionUID = 1L;
 
-    protected String nama;
-    protected int durasiMenit;
-    protected String intensitas;
+    private String nama;
+    private int durasiMenit;
+    private String intensitas;
+    private LocalDate tanggalTarget;
+    private String catatan;
+    private boolean favorit;
 
-    public Latihan(String nama, int durasiMenit,
-            String intensitas) {
-
+    public Latihan(String nama, int durasiMenit, String intensitas) {
         if (nama == null || nama.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Nama latihan tidak boleh kosong.");
+            throw new IllegalArgumentException("Nama latihan tidak boleh kosong.");
         }
-
         if (durasiMenit <= 0) {
-            throw new IllegalArgumentException(
-                    "Durasi harus lebih dari 0 menit.");
+            throw new IllegalArgumentException("Durasi harus lebih dari 0 menit.");
         }
-
         if (intensitas == null || intensitas.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Intensitas tidak boleh kosong.");
+            throw new IllegalArgumentException("Intensitas harus dipilih.");
         }
-
         this.nama = nama.trim();
         this.durasiMenit = durasiMenit;
         this.intensitas = intensitas.trim();
+        this.catatan = "";
+        this.favorit = false;
     }
 
-    public String getNama() {
-        return nama;
-    }
+    public String getNama() { return nama; }
+    public int getDurasiMenit() { return durasiMenit; }
+    public String getIntensitas() { return intensitas; }
+    public LocalDate getTanggalTarget() { return tanggalTarget; }
+    public String getCatatan() { return catatan == null ? "" : catatan; }
+    public boolean isFavorit() { return favorit; }
 
-    public int getDurasiMenit() {
-        return durasiMenit;
-    }
+    public void setTanggalTarget(LocalDate tanggalTarget) { this.tanggalTarget = tanggalTarget; }
+    public void setCatatan(String catatan) { this.catatan = catatan == null ? "" : catatan; }
+    public void setFavorit(boolean favorit) { this.favorit = favorit; }
 
-    public String getIntensitas() {
-        return intensitas;
-    }
-
-    public void tampilkanInfo() {
-        System.out.println("Nama       : " + nama);
-        System.out.println("Durasi     : " + durasiMenit + " menit");
-        System.out.println("Intensitas : " + intensitas);
+    public void tampilkanTarget() {
+        System.out.println("Target durasi: " + durasiMenit + " menit.");
     }
 
     @Override
     public void catatAktivitas() {
-        System.out.println(
-                "Aktivitas " + nama + " berhasil dicatat.");
-    }
-
-    @Override
-    public void tampilkanTarget() {
-        System.out.println(
-                "Target latihan: " + durasiMenit + " menit.");
+        System.out.println("Aktivitas " + nama + " telah dicatat.");
     }
 
     public abstract void aksiKhusus();
+
+    public String getJenis() {
+        return getClass().getSimpleName().replace("Latihan", "");
+    }
+
+    @Override
+    public String toString() {
+        return nama + " | " + getJenis() + " | " + durasiMenit + " menit | " + intensitas;
+    }
 }

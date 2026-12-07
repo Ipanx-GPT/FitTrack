@@ -1,317 +1,79 @@
 package com.mycompany.fittracks;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Map;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.ObjectOutputStream;
-import java.io.ObjectInputStream;
-import java.io.IOException;
-import java.io.FileNotFoundException;
-import java.util.Scanner;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
+import java.io.*;
+import java.util.*;
 
 public class FitTrack {
-
-    private DashboardFitTrack dashboard;
-    private ArrayList<Latihan> daftarLatihan;
-    private HashMap<String, Pengguna> dataPengguna;
-
-    public FitTrack() {
-        dashboard = new DashboardFitTrack();
-        daftarLatihan = new ArrayList<>();
-        dataPengguna = new HashMap<>();
-    }
+    private final List<Latihan> daftarLatihan = new ArrayList<>();
+    private final Map<String, Pengguna> daftarPengguna = new LinkedHashMap<>();
 
     public void tambahLatihan(Latihan latihan) {
-
-        if (latihan == null) {
-            throw new IllegalArgumentException(
-                    "Data latihan tidak boleh kosong.");
-        }
-
+        if (latihan == null) throw new IllegalArgumentException("Latihan tidak boleh null.");
+        boolean duplikat = daftarLatihan.stream()
+                .anyMatch(l -> l.getNama().equalsIgnoreCase(latihan.getNama()));
+        if (duplikat) throw new IllegalArgumentException("Nama latihan sudah terdaftar.");
         daftarLatihan.add(latihan);
-
-        System.out.println("Latihan berhasil ditambahkan.");
     }
 
-    public void tampilkanSemuaLatihan() {
-
-        if (daftarLatihan.isEmpty()) {
-            System.out.println("Belum ada latihan.");
-            return;
-        }
-
-        System.out.println("\n===== DAFTAR LATIHAN =====");
-
-        for (int i = 0; i < daftarLatihan.size(); i++) {
-            System.out.println("\nData ke-" + (i + 1));
-            daftarLatihan.get(i).tampilkanInfo();
-        }
-    }
-
-    public Latihan cariLatihan(String nama)
-            throws LatihanTidakDitemukanException {
-
-        if (nama == null || nama.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Nama latihan tidak boleh kosong.");
-        }
-
-        for (Latihan latihan : daftarLatihan) {
-            if (latihan.getNama().equalsIgnoreCase(
-                    nama.trim())) {
-                return latihan;
-            }
-        }
-
-        throw new LatihanTidakDitemukanException(
-                "Latihan " + nama + " tidak ditemukan.");
-    }
-
-    public void hapusLatihan(String nama)
-            throws LatihanTidakDitemukanException {
-
+    public void hapusLatihan(String nama) throws LatihanTidakDitemukanException {
         Latihan latihan = cariLatihan(nama);
         daftarLatihan.remove(latihan);
-
-        System.out.println("Latihan berhasil dihapus.");
     }
 
-    public Latihan getLatihan(int index) {
+    public Latihan cariLatihan(String nama) throws LatihanTidakDitemukanException {
+        if (nama == null) throw new LatihanTidakDitemukanException("Nama latihan tidak ditemukan.");
+        return daftarLatihan.stream()
+                .filter(l -> l.getNama().equalsIgnoreCase(nama.trim()))
+                .findFirst()
+                .orElseThrow(() -> new LatihanTidakDitemukanException(
+                        "Latihan \"" + nama + "\" tidak ditemukan."));
+    }
 
-        if (index < 0 || index >= daftarLatihan.size()) {
-            throw new IllegalArgumentException(
-                    "Nomor latihan tidak valid.");
+    public List<Latihan> cariLatihanMengandung(String kataKunci) {
+        String kunci = kataKunci == null ? "" : kataKunci.toLowerCase();
+        List<Latihan> hasil = new ArrayList<>();
+        for (Latihan latihan : daftarLatihan) {
+            if (latihan.getNama().toLowerCase().contains(kunci)) hasil.add(latihan);
         }
-
-        return daftarLatihan.get(index);
-    }
-
-    public int getJumlahLatihan() {
-        return daftarLatihan.size();
+        return hasil;
     }
 
     public void tambahPengguna(Pengguna pengguna) {
-
-        if (pengguna == null) {
-            throw new IllegalArgumentException(
-                    "Data pengguna tidak boleh kosong.");
+        if (pengguna == null) throw new IllegalArgumentException("Pengguna tidak boleh null.");
+        if (daftarPengguna.containsKey(pengguna.getId())) {
+            throw new IllegalArgumentException("ID pengguna sudah terdaftar.");
         }
-
-        String id = pengguna.getId();
-
-        if (dataPengguna.containsKey(id)) {
-            throw new IllegalArgumentException(
-                    "ID pengguna sudah terdaftar.");
-        }
-
-        dataPengguna.put(id, pengguna);
-
-        System.out.println("Pengguna berhasil ditambahkan.");
+        daftarPengguna.put(pengguna.getId(), pengguna);
     }
 
     public Pengguna cariPengguna(String id) {
-
-        if (id == null || id.trim().isEmpty()) {
-            throw new IllegalArgumentException(
-                    "ID pengguna tidak boleh kosong.");
-        }
-
-        Pengguna pengguna = dataPengguna.get(id.trim());
-
-        if (pengguna == null) {
-            throw new IllegalArgumentException(
-                    "Pengguna tidak ditemukan.");
-        }
-
-        return pengguna;
+        return daftarPengguna.get(id);
     }
 
-    public void tampilkanSemuaPengguna() {
-
-        System.out.println("\n===== DAFTAR PENGGUNA =====");
-
-        if (dataPengguna.isEmpty()) {
-            System.out.println("Belum ada pengguna.");
-            return;
-        }
-
-        for (Map.Entry<String, Pengguna> data
-                : dataPengguna.entrySet()) {
-
-            System.out.println("\nID: " + data.getKey());
-            System.out.println(
-                    "Nama: " + data.getValue().getNama());
-        }
-
-        System.out.println(
-                "Total pengguna: " + dataPengguna.size());
+    public List<Latihan> getDaftarLatihan() {
+        return Collections.unmodifiableList(daftarLatihan);
     }
 
-    public int getJumlahPengguna() {
-        return dataPengguna.size();
+    public List<Pengguna> getDaftarPengguna() {
+        return Collections.unmodifiableList(new ArrayList<>(daftarPengguna.values()));
     }
 
-    public void tampilkanDashboard() {
-        dashboard.tampilkanDashboard(
-                daftarLatihan.size(),
-                dataPengguna.size());
-    }
-
-    public void simpanDataKeFile() {
-
-        ObjectOutputStream output = null;
-
-        try {
-
-            FileOutputStream file =
-                    new FileOutputStream("data_fittrack.dat");
-
-            output = new ObjectOutputStream(file);
-
-            output.writeObject(daftarLatihan);
-            output.writeObject(dataPengguna);
-
-            System.out.println(
-                    "\n[SUCCESS] Data FITTRACK berhasil disimpan.");
-
-            System.out.println(
-                    "Jumlah latihan : " + daftarLatihan.size());
-
-            System.out.println(
-                    "Jumlah pengguna: " + dataPengguna.size());
-
-            System.out.println(
-                    "File: data_fittrack.dat");
-
-        } catch (IOException e) {
-
-            System.out.println(
-                    "[ERROR] Gagal menyimpan data: "
-                    + e.getMessage());
-
-        } finally {
-
-            try {
-                if (output != null) {
-                    output.close();
-                }
-            } catch (IOException e) {
-                System.out.println(
-                        "Gagal menutup file: " + e.getMessage());
-            }
+    public void simpanData(String namaFile) throws IOException {
+        try (ObjectOutputStream out = new ObjectOutputStream(new FileOutputStream(namaFile))) {
+            out.writeObject(new ArrayList<>(daftarLatihan));
+            out.writeObject(new LinkedHashMap<>(daftarPengguna));
         }
     }
 
     @SuppressWarnings("unchecked")
-    public boolean muatDataDariFile() {
-
-        File fileData = new File("data_fittrack.dat");
-
-        if (!fileData.exists()) {
-            System.out.println(
-                    "[INFO] File data belum tersedia.");
-            return false;
+    public void muatData(String namaFile) throws IOException, ClassNotFoundException {
+        File file = new File(namaFile);
+        if (!file.exists()) return;
+        try (ObjectInputStream in = new ObjectInputStream(new FileInputStream(file))) {
+            daftarLatihan.clear();
+            daftarPengguna.clear();
+            daftarLatihan.addAll((List<Latihan>) in.readObject());
+            daftarPengguna.putAll((Map<String, Pengguna>) in.readObject());
         }
-
-        ObjectInputStream input = null;
-
-        try {
-
-            FileInputStream file =
-                    new FileInputStream(fileData);
-
-            input = new ObjectInputStream(file);
-
-            daftarLatihan =
-                    (ArrayList<Latihan>) input.readObject();
-
-            dataPengguna =
-                    (HashMap<String, Pengguna>) input.readObject();
-
-            System.out.println(
-                    "\n[SUCCESS] Data berhasil dimuat kembali!");
-
-            System.out.println(
-                    "Jumlah latihan : " + daftarLatihan.size());
-
-            System.out.println(
-                    "Jumlah pengguna: " + dataPengguna.size());
-
-            return true;
-
-        } catch (IOException | ClassNotFoundException
-                | ClassCastException e) {
-
-            System.out.println(
-                    "[ERROR] Gagal memuat data: "
-                    + e.getMessage());
-
-            return false;
-
-        } finally {
-
-            try {
-                if (input != null) {
-                    input.close();
-                }
-            } catch (IOException e) {
-                System.out.println(
-                        "Gagal menutup file: " + e.getMessage());
-            }
-        }
-    }
-
-    public void bacaLogTransaksi() {
-
-        File fileLog = new File("log_aktivitas.txt");
-
-        System.out.println("\n===== RIWAYAT AKTIVITAS =====");
-
-        if (!fileLog.exists()) {
-            System.out.println(
-                    "Belum ada file riwayat aktivitas.");
-            return;
-        }
-
-        Scanner pembaca = null;
-
-        try {
-
-            pembaca = new Scanner(fileLog);
-
-            while (pembaca.hasNextLine()) {
-                String baris = pembaca.nextLine();
-                System.out.println(baris);
-            }
-
-        } catch (FileNotFoundException e) {
-
-            System.out.println(
-                    "Gagal membaca file: " + e.getMessage());
-
-        } finally {
-
-            if (pembaca != null) {
-                pembaca.close();
-            }
-        }
-
-        System.out.println(
-                "===== AKHIR RIWAYAT AKTIVITAS =====");
-    }
-    
-    public List<Latihan> getDaftarLatihan() {
-        return Collections.unmodifiableList(daftarLatihan);
-    }
-    
-    public List<Pengguna> getDaftarPengguna() {
-        return Collections.unmodifiableList(
-                new ArrayList<>(dataPengguna.values()));
     }
 }
