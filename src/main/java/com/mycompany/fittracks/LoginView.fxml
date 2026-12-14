@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+
+<VBox alignment="CENTER" spacing="15"
+      prefWidth="400" prefHeight="450"
+      xmlns="http://javafx.com/javafx/21"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.mycompany.fittracks.controller.LoginController">
+
+    <padding>
+        <Insets top="30" right="40" bottom="30" left="40"/>
+    </padding>
+
+    <Label text="FITTRACK"
+           style="-fx-font-size: 30px; -fx-font-weight: bold;"/>
+
+    <Label text="Sistem Manajemen Aktivitas Olahraga"
+           style="-fx-font-size: 13px;"/>
+
+    <Label text="ID PENGGUNA"
+       style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+
+    <TextField fx:id="idField"
+           promptText="Masukkan ID pengguna"
+           prefWidth="280"/>
+
+    <TextField fx:id="namaField"
+           promptText="Masukkan nama pengguna"
+           prefWidth="280"/>
+
+    <Button text="Masuk"
+            onAction="#masuk"
+            prefWidth="280"
+            style="-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-weight: bold;"/>
+
+    <Label fx:id="pesanLabel"
+           text=""
+           wrapText="true"/>
+
+</VBox>

@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.mycompany.fittracks.controller.DashboardController">
+    <top>
+        <HBox spacing="15" alignment="CENTER_LEFT" style="-fx-background-color: #17324D; -fx-padding: 18;">
+            <Label text="FITTRACK" style="-fx-text-fill: white; -fx-font-size: 24px; -fx-font-weight: bold;"/>
+            <Label fx:id="lblPenggunaAktif" text="Pengguna aktif" style="-fx-text-fill: white;"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Simpan Data" onAction="#handleSimpanData"/>
+            <Button text="Muat Data" onAction="#handleMuatData"/>
+            <Button text="Logout" onAction="#handleLogout"/>
+        </HBox>
+    </top>
+    <center>
+        <TabPane tabClosingPolicy="UNAVAILABLE">
+            <tabs>
+                <Tab text="Manajemen Latihan">
+                    <ScrollPane fitToWidth="true">
+                        <VBox spacing="12" style="-fx-padding: 20;">
+                            <Label text="Tambah Latihan" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+                            <GridPane hgap="10" vgap="10">
+                                <Label text="Nama latihan" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                <TextField fx:id="tfNamaLatihan" promptText="Contoh: Push Up" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                                <Label text="Durasi (menit)" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                <TextField fx:id="tfDurasi" promptText="Contoh: 30" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                                <Label text="Jenis latihan" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                <ComboBox fx:id="cbJenisLatihan" promptText="Pilih jenis" prefWidth="250" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                                <Label text="Intensitas" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                <ComboBox fx:id="cbIntensitas" promptText="Pilih intensitas" prefWidth="250" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                                <Label text="Detail jenis" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                                <TextField fx:id="tfDetailJenis" promptText="Target otot / jenis kardio / peregangan" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                                <Label text="Beban / Jarak / Gerakan" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                                <TextField fx:id="tfNilaiJenis" promptText="Masukkan nilai sesuai jenis latihan" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                                <Label text="Tanggal target" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                                <DatePicker fx:id="dpTanggalTarget" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+                                <Label text="Catatan" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                                <TextArea fx:id="taCatatan" prefRowCount="2" promptText="Catatan latihan" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+                                <CheckBox fx:id="chkFavorit" text="Tandai sebagai favorit" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+                            </GridPane>
+                            <HBox spacing="8">
+                                <Button text="Tambah Latihan" onAction="#handleTambahLatihan"/>
+                                <Button text="Pilih Jenis via Dialog" onAction="#handlePilihJenisDenganDialog"/>
+                                <Button text="Ubah Catatan" onAction="#handleEditCatatan"/>
+                                <Button text="Hapus Latihan" onAction="#handleHapusLatihan"/>
+                            </HBox>
+                            <Separator/>
+                            <Label text="Cari Latihan" style="-fx-font-weight: bold;"/>
+                            <HBox spacing="8">
+                                <TextField fx:id="tfCariLatihan" promptText="Ketik nama latihan"/>
+                                <Button text="Cari" onAction="#handleCariLatihan"/>
+                            </HBox>
+                            <Label text="Daftar Latihan" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+                            <ListView fx:id="lvLatihan" prefHeight="260"/>
+                            <Label text="Klik dua kali latihan untuk melihat detail." style="-fx-text-fill: #64748b;"/>
+                        </VBox>
+                    </ScrollPane>
+                </Tab>
+                <Tab text="Manajemen Pengguna">
+                    <VBox spacing="12" style="-fx-padding: 20;">
+                        <Label text="Registrasi Pengguna" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+                        <GridPane hgap="10" vgap="10">
+                            <Label text="ID pengguna" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                            <TextField fx:id="tfIdPengguna" promptText="Contoh: 001" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                            <Label text="Nama" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                            <TextField fx:id="tfNamaPengguna" promptText="Nama lengkap" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                            <Label text="Email" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                            <TextField fx:id="tfEmail" promptText="nama@email.com" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                        </GridPane>
+                        <Button text="Daftarkan Pengguna" onAction="#handleDaftarPengguna"/>
+                        <Label text="Daftar Pengguna" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+                        <ListView fx:id="lvPengguna" prefHeight="300"/>
+                    </VBox>
+                </Tab>
+                <Tab text="Aktivitas dan Riwayat">
+                    <VBox spacing="12" style="-fx-padding: 20;">
+                        <Label text="Catat Aktivitas Latihan" style="-fx-font-size: 20px; -fx-font-weight: bold;"/>
+                        <Label text="Pilih pengguna"/>
+                        <ComboBox fx:id="cbPenggunaAktivitas" prefWidth="400" promptText="Pilih pengguna"/>
+                        <Label text="Pilih latihan"/>
+                        <ComboBox fx:id="cbLatihanAktivitas" prefWidth="400" promptText="Pilih latihan"/>
+                        <HBox spacing="8">
+                            <Button text="Catat Aktivitas" onAction="#handleCatatAktivitas"/>
+                            <Button text="Muat Log Aktivitas" onAction="#handleMuatLog"/>
+                        </HBox>
+                        <Label text="Riwayat Aktivitas" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+                        <TextArea fx:id="taRiwayat" editable="false" prefHeight="350" wrapText="false"/>
+                    </VBox>
+                </Tab>
+            </tabs>
+        </TabPane>
+    </center>
+</BorderPane>

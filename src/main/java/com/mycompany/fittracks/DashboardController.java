@@ -1,273 +1,864 @@
-package com.mycompany.fittracks;
+
+package com.mycompany.fittracks.controller;
+
+import com.mycompany.fittracks.model.FitTrack;
+import com.mycompany.fittracks.model.Latihan;
+import com.mycompany.fittracks.model.LatihanFleksibilitas;
+import com.mycompany.fittracks.model.LatihanKardio;
+import com.mycompany.fittracks.model.LatihanKekuatan;
+import com.mycompany.fittracks.model.Pengguna;
+import com.mycompany.fittracks.model.TransaksiFitTrack;
+import com.mycompany.fittracks.view.DialogHelper;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
-import java.util.function.Consumer;
-import java.util.stream.Collectors;
+
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
-import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyEvent;
-import javafx.scene.input.MouseEvent;
+import javafx.scene.control.Alert;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.Label;
+import javafx.scene.control.ListView;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.scene.input.MouseButton;
 
 public class DashboardController {
-    @FXML private Label lblPenggunaAktif;
-    @FXML private TextField tfNamaLatihan;
-    @FXML private TextField tfDurasi;
-    @FXML private ComboBox<String> cbJenisLatihan;
-    @FXML private ComboBox<String> cbIntensitas;
-    @FXML private DatePicker dpTanggalTarget;
-    @FXML private TextArea taCatatan;
-    @FXML private CheckBox chkFavorit;
-    @FXML private TextField tfCariLatihan;
-    @FXML private ListView<Latihan> lvLatihan;
 
-    @FXML private TextField tfIdPengguna;
-    @FXML private TextField tfNamaPengguna;
-    @FXML private TextField tfEmail;
-    @FXML private ListView<Pengguna> lvPengguna;
-
-    @FXML private ComboBox<Pengguna> cbPenggunaAktivitas;
-    @FXML private ComboBox<Latihan> cbLatihanAktivitas;
-    @FXML private TextArea taRiwayat;
-
-    private FitTrack fitTrack;
-    private Pengguna penggunaAktif;
-    private Consumer<Void> aksiLogout;
-    private final TransaksiFitTrack transaksi = new TransaksiFitTrack();
-    private final ObservableList<Latihan> modelLatihan = FXCollections.observableArrayList();
-    private final ObservableList<Pengguna> modelPengguna = FXCollections.observableArrayList();
+    // ==============================
+    // LABEL PENGGUNA AKTIF
+    // ==============================
 
     @FXML
-    private void initialize() {
-        cbJenisLatihan.setItems(FXCollections.observableArrayList(
-                "Kardio", "Kekuatan", "Fleksibilitas"));
-        cbIntensitas.setItems(FXCollections.observableArrayList(
-                "Rendah", "Sedang", "Tinggi"));
+    private Label lblPenggunaAktif;
+
+    // ==============================
+    // FORM LATIHAN
+    // ==============================
+
+    @FXML
+    private TextField tfNamaLatihan;
+
+    @FXML
+    private TextField tfDurasi;
+
+    @FXML
+    private ComboBox<String> cbJenisLatihan;
+
+    @FXML
+    private ComboBox<String> cbIntensitas;
+
+    @FXML
+    private TextField tfDetailJenis;
+
+    @FXML
+    private TextField tfNilaiJenis;
+
+    @FXML
+    private DatePicker dpTanggalTarget;
+
+    @FXML
+    private TextArea taCatatan;
+
+    @FXML
+    private CheckBox chkFavorit;
+
+    @FXML
+    private TextField tfCariLatihan;
+
+    @FXML
+    private ListView<Latihan> lvLatihan;
+
+    // ==============================
+    // FORM PENGGUNA
+    // ==============================
+
+    @FXML
+    private TextField tfIdPengguna;
+
+    @FXML
+    private TextField tfNamaPengguna;
+
+    @FXML
+    private TextField tfEmail;
+
+    @FXML
+    private ListView<Pengguna> lvPengguna;
+
+    // ==============================
+    // FORM TRANSAKSI
+    // ==============================
+
+    @FXML
+    private ComboBox<Pengguna> cbPenggunaAktivitas;
+
+    @FXML
+    private ComboBox<Latihan> cbLatihanAktivitas;
+
+    @FXML
+    private TextArea taRiwayat;
+
+    // ==============================
+    // ATRIBUT
+    // ==============================
+
+    private FitTrack fitTrack;
+
+    private Pengguna penggunaAktif;
+
+    private Runnable aksiLogout;
+
+    private final TransaksiFitTrack transaksi =
+            new TransaksiFitTrack();
+
+    private final ObservableList<Latihan> modelLatihan =
+            FXCollections.observableArrayList();
+
+    private final ObservableList<Pengguna> modelPengguna =
+            FXCollections.observableArrayList();
+
+    // ==============================
+    // INITIALIZE
+    // ==============================
+
+    @FXML
+    public void initialize() {
+
+        cbJenisLatihan.setItems(
+                FXCollections.observableArrayList(
+                        "Kardio",
+                        "Kekuatan",
+                        "Fleksibilitas"
+                )
+        );
+
+        cbIntensitas.setItems(
+                FXCollections.observableArrayList(
+                        "Rendah",
+                        "Sedang",
+                        "Tinggi"
+                )
+        );
+
         lvLatihan.setItems(modelLatihan);
+
         lvPengguna.setItems(modelPengguna);
 
-        tfCariLatihan.setOnKeyPressed(this::handleCariDenganKeyboard);
-        lvLatihan.setOnMouseClicked(this::handleKlikDuaKaliLatihan);
+        cbJenisLatihan.setOnAction(event -> {
+
+            String jenis = cbJenisLatihan.getValue();
+
+            if (jenis == null) {
+                return;
+            }
+
+            switch (jenis) {
+
+                case "Kardio" ->
+                        tfDetailJenis.setPromptText(
+                                "Contoh: Lari, Bersepeda"
+                        );
+
+                case "Kekuatan" ->
+                        tfDetailJenis.setPromptText(
+                                "Contoh: Dada, Kaki"
+                        );
+
+                case "Fleksibilitas" ->
+                        tfDetailJenis.setPromptText(
+                                "Contoh: Yoga, Peregangan"
+                        );
+
+                default ->
+                        tfDetailJenis.setPromptText(
+                                "Masukkan detail latihan"
+                        );
+            }
+        });
+
+        tfCariLatihan.setOnAction(event ->
+                handleCariLatihan()
+        );
+
+        lvLatihan.setOnMouseClicked(event -> {
+
+            if (event.getButton() == MouseButton.PRIMARY
+                    && event.getClickCount() == 2) {
+
+                handleDetailLatihan();
+            }
+        });
     }
 
-    public void setData(FitTrack fitTrack, Pengguna penggunaAktif, Runnable logout) {
+    // ==============================
+    // SET DATA
+    // ==============================
+
+    public void setData(
+            FitTrack fitTrack,
+            Pengguna penggunaAktif,
+            Runnable aksiLogout) {
+
+        if (fitTrack == null
+                || penggunaAktif == null
+                || aksiLogout == null) {
+
+            throw new IllegalArgumentException(
+                    "Data dashboard tidak boleh kosong."
+            );
+        }
+
         this.fitTrack = fitTrack;
         this.penggunaAktif = penggunaAktif;
-        this.aksiLogout = v -> logout.run();
-        lblPenggunaAktif.setText("Pengguna aktif: " + penggunaAktif.getNama());
+        this.aksiLogout = aksiLogout;
+
+        lblPenggunaAktif.setText(
+                "Selamat datang, "
+                + penggunaAktif.getNama()
+        );
+
         refreshData();
     }
 
+    // ==============================
+    // REFRESH DATA
+    // ==============================
+
     private void refreshData() {
-        modelLatihan.setAll(fitTrack.getDaftarLatihan());
-        modelPengguna.setAll(fitTrack.getDaftarPengguna());
-        cbPenggunaAktivitas.setItems(FXCollections.observableArrayList(fitTrack.getDaftarPengguna()));
-        cbLatihanAktivitas.setItems(FXCollections.observableArrayList(fitTrack.getDaftarLatihan()));
+
+        if (fitTrack == null) {
+            return;
+        }
+
+        modelLatihan.setAll(
+                fitTrack.getDaftarLatihan()
+        );
+
+        modelPengguna.setAll(
+                fitTrack.getDaftarPengguna()
+        );
+
+        cbPenggunaAktivitas.setItems(
+                FXCollections.observableArrayList(
+                        fitTrack.getDaftarPengguna()
+                )
+        );
+
+        cbLatihanAktivitas.setItems(
+                FXCollections.observableArrayList(
+                        fitTrack.getDaftarLatihan()
+                )
+        );
     }
 
+    // ==============================
+    // TAMBAH LATIHAN
+    // ==============================
+
     @FXML
-    private void handleTambahLatihan(ActionEvent event) {
+    private void handleTambahLatihan() {
+
         try {
+
             String nama = tfNamaLatihan.getText().trim();
-            if (nama.isEmpty()) throw new IllegalArgumentException("Nama latihan wajib diisi.");
-            int durasi = Integer.parseInt(tfDurasi.getText().trim());
+
+            String durasiText = tfDurasi.getText().trim();
+
             String jenis = cbJenisLatihan.getValue();
+
             String intensitas = cbIntensitas.getValue();
-            if (jenis == null || intensitas == null) {
-                throw new IllegalArgumentException("Jenis dan intensitas latihan harus dipilih.");
+
+            String detailJenis =
+                    tfDetailJenis.getText().trim();
+
+            String nilaiText =
+                    tfNilaiJenis.getText().trim();
+
+            if (nama.isEmpty()
+                    || durasiText.isEmpty()
+                    || jenis == null
+                    || intensitas == null
+                    || detailJenis.isEmpty()
+                    || nilaiText.isEmpty()) {
+
+                DialogHelper.tampilkanAlert(
+                        Alert.AlertType.WARNING,
+                        "Peringatan",
+                        "Lengkapi seluruh data latihan."
+                );
+
+                return;
+            }
+
+            int durasi = Integer.parseInt(durasiText);
+
+            if (durasi <= 0) {
+                throw new IllegalArgumentException(
+                        "Durasi harus lebih dari 0 menit."
+                );
             }
 
             Latihan latihan;
+
             switch (jenis) {
-                case "Kardio" -> latihan = new LatihanKardio(nama, durasi, intensitas);
-                case "Kekuatan" -> latihan = new LatihanKekuatan(nama, durasi, intensitas);
-                default -> latihan = new LatihanFleksibilitas(nama, durasi, intensitas);
+
+                case "Kardio":
+
+                    double jarak =
+                            Double.parseDouble(nilaiText);
+
+                    latihan = new LatihanKardio(
+                            nama,
+                            durasi,
+                            intensitas,
+                            detailJenis,
+                            jarak
+                    );
+
+                    break;
+
+                case "Kekuatan":
+
+                    double beban =
+                            Double.parseDouble(nilaiText);
+
+                    latihan = new LatihanKekuatan(
+                            nama,
+                            durasi,
+                            intensitas,
+                            detailJenis,
+                            beban
+                    );
+
+                    break;
+
+                case "Fleksibilitas":
+
+                    int jumlahGerakan =
+                            Integer.parseInt(nilaiText);
+
+                    latihan = new LatihanFleksibilitas(
+                            nama,
+                            durasi,
+                            intensitas,
+                            detailJenis,
+                            jumlahGerakan
+                    );
+
+                    break;
+
+                default:
+
+                    throw new IllegalArgumentException(
+                            "Jenis latihan tidak valid."
+                    );
             }
-            latihan.setTanggalTarget(dpTanggalTarget.getValue());
-            latihan.setCatatan(taCatatan.getText());
-            latihan.setFavorit(chkFavorit.isSelected());
+
+            LocalDate tanggalTarget =
+                    dpTanggalTarget.getValue();
+
+            if (tanggalTarget != null) {
+                latihan.setTanggalTarget(tanggalTarget);
+            }
+
+            latihan.setCatatan(
+                    taCatatan.getText().trim()
+            );
+
+            latihan.setFavorit(
+                    chkFavorit.isSelected()
+            );
 
             fitTrack.tambahLatihan(latihan);
+
             refreshData();
+
             resetFormLatihan();
-            DialogHelper.tampilkanAlert(Alert.AlertType.INFORMATION,
-                    "Berhasil", "Latihan berhasil ditambahkan.");
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.INFORMATION,
+                    "Berhasil",
+                    "Latihan berhasil ditambahkan."
+            );
+
         } catch (NumberFormatException e) {
-            DialogHelper.tampilkanAlert(Alert.AlertType.ERROR,
-                    "Input tidak valid", "Durasi harus berupa angka bulat.");
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.ERROR,
+                    "Kesalahan Input",
+                    "Durasi atau nilai latihan harus berupa angka yang valid."
+            );
+
         } catch (IllegalArgumentException e) {
-            DialogHelper.tampilkanAlert(Alert.AlertType.WARNING,
-                    "Periksa input", e.getMessage());
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.WARNING,
+                    "Peringatan",
+                    e.getMessage()
+            );
         }
     }
 
+    // ==============================
+    // HAPUS LATIHAN
+    // ==============================
+
     @FXML
-    private void handleHapusLatihan(ActionEvent event) {
-        Latihan pilihan = lvLatihan.getSelectionModel().getSelectedItem();
+    private void handleHapusLatihan() {
+
+        Latihan pilihan =
+                lvLatihan.getSelectionModel().getSelectedItem();
+
         if (pilihan == null) {
-            DialogHelper.tampilkanAlert(Alert.AlertType.WARNING,
-                    "Belum memilih", "Pilih latihan yang ingin dihapus.");
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.WARNING,
+                    "Peringatan",
+                    "Pilih latihan yang ingin dihapus."
+            );
+
             return;
         }
-        if (DialogHelper.konfirmasi("Konfirmasi", "Hapus latihan " + pilihan.getNama() + "?")) {
-            try {
-                fitTrack.hapusLatihan(pilihan.getNama());
-                refreshData();
-                DialogHelper.tampilkanAlert(Alert.AlertType.INFORMATION,
-                        "Berhasil", "Latihan berhasil dihapus.");
-            } catch (LatihanTidakDitemukanException e) {
-                DialogHelper.tampilkanAlert(Alert.AlertType.ERROR, "Tidak ditemukan", e.getMessage());
-            }
+
+        boolean konfirmasi = DialogHelper.konfirmasi(
+                "Konfirmasi Hapus",
+                "Apakah Anda yakin ingin menghapus latihan "
+                + pilihan.getNama() + "?"
+        );
+
+        if (!konfirmasi) {
+            return;
         }
-    }
 
-    @FXML
-    private void handleCariLatihan(ActionEvent event) {
-        String kata = tfCariLatihan.getText().trim();
-        modelLatihan.setAll(fitTrack.cariLatihanMengandung(kata));
-    }
-
-    private void handleCariDenganKeyboard(KeyEvent event) {
-        if (event.getCode() == KeyCode.ENTER) handleCariLatihan(new ActionEvent());
-    }
-
-    private void handleKlikDuaKaliLatihan(MouseEvent event) {
-        if (event.getClickCount() == 2) {
-            Latihan latihan = lvLatihan.getSelectionModel().getSelectedItem();
-            if (latihan != null) {
-                String detail = "Nama: " + latihan.getNama()
-                        + "\nJenis: " + latihan.getJenis()
-                        + "\nDurasi: " + latihan.getDurasiMenit() + " menit"
-                        + "\nIntensitas: " + latihan.getIntensitas()
-                        + "\nTanggal target: " + latihan.getTanggalTarget()
-                        + "\nFavorit: " + (latihan.isFavorit() ? "Ya" : "Tidak")
-                        + "\nCatatan: " + latihan.getCatatan();
-                DialogHelper.tampilkanAlert(Alert.AlertType.INFORMATION, "Detail Latihan", detail);
-            }
-        }
-    }
-
-    @FXML
-    private void handleDaftarPengguna(ActionEvent event) {
         try {
-            String id = tfIdPengguna.getText().trim();
-            String nama = tfNamaPengguna.getText().trim();
-            String email = tfEmail.getText().trim();
 
-            if (id.isEmpty() || nama.isEmpty() || email.isEmpty()) {
-                throw new IllegalArgumentException("Semua kolom pengguna wajib diisi.");
-            }
-            if (!email.matches("^[\\w.-]+@[\\w.-]+\\.[A-Za-z]{2,}$")) {
-                throw new IllegalArgumentException("Format email tidak valid.");
-            }
+            fitTrack.hapusLatihan(pilihan);
 
-            fitTrack.tambahPengguna(new Pengguna(id, nama, email));
             refreshData();
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.INFORMATION,
+                    "Berhasil",
+                    "Latihan berhasil dihapus."
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.ERROR,
+                    "Kesalahan",
+                    e.getMessage()
+            );
+        }
+    }
+
+    // ==============================
+    // CARI LATIHAN
+    // ==============================
+
+    @FXML
+    private void handleCariLatihan() {
+
+        String kataKunci =
+                tfCariLatihan.getText().trim();
+
+        if (kataKunci.isEmpty()) {
+
+            modelLatihan.setAll(
+                    fitTrack.getDaftarLatihan()
+            );
+
+            return;
+        }
+
+        try {
+
+            modelLatihan.setAll(
+                    fitTrack.cariLatihanMengandung(
+                            kataKunci
+                    )
+            );
+
+            if (modelLatihan.isEmpty()) {
+
+                DialogHelper.tampilkanAlert(
+                        Alert.AlertType.INFORMATION,
+                        "Informasi",
+                        "Latihan tidak ditemukan."
+                );
+            }
+
+        } catch (IllegalArgumentException e) {
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.WARNING,
+                    "Peringatan",
+                    e.getMessage()
+            );
+        }
+    }
+
+    // ==============================
+    // DETAIL LATIHAN
+    // ==============================
+
+    @FXML
+    private void handleDetailLatihan() {
+
+        Latihan pilihan =
+                lvLatihan.getSelectionModel().getSelectedItem();
+
+        if (pilihan == null) {
+            return;
+        }
+
+        String detail =
+                "Nama Latihan: " + pilihan.getNama()
+                + "\nJenis: " + pilihan.getJenis()
+                + "\nDurasi: " + pilihan.getDurasiMenit()
+                + " menit"
+                + "\nIntensitas: " + pilihan.getIntensitas()
+                + "\nTanggal Target: "
+                + (pilihan.getTanggalTarget() == null
+                        ? "Belum ditentukan"
+                        : pilihan.getTanggalTarget())
+                + "\nFavorit: "
+                + (pilihan.isFavorit() ? "Ya" : "Tidak")
+                + "\nCatatan: "
+                + (pilihan.getCatatan() == null
+                        ? "-"
+                        : pilihan.getCatatan());
+
+        DialogHelper.tampilkanAlert(
+                Alert.AlertType.INFORMATION,
+                "Detail Latihan",
+                detail
+        );
+    }
+
+    // ==============================
+    // DAFTAR PENGGUNA
+    // ==============================
+
+    @FXML
+    private void handleDaftarPengguna() {
+
+        try {
+
+            String id =
+                    tfIdPengguna.getText().trim();
+
+            String nama =
+                    tfNamaPengguna.getText().trim();
+
+            String email =
+                    tfEmail.getText().trim();
+
+            if (id.isEmpty()
+                    || nama.isEmpty()
+                    || email.isEmpty()) {
+
+                DialogHelper.tampilkanAlert(
+                        Alert.AlertType.WARNING,
+                        "Peringatan",
+                        "Lengkapi seluruh data pengguna."
+                );
+
+                return;
+            }
+
+            if (!email.matches(
+                    "^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+$")) {
+
+                DialogHelper.tampilkanAlert(
+                        Alert.AlertType.WARNING,
+                        "Peringatan",
+                        "Format email tidak valid."
+                );
+
+                return;
+            }
+
+            Pengguna pengguna = new Pengguna(
+                    id,
+                    nama,
+                    email
+            );
+
+            fitTrack.tambahPengguna(pengguna);
+
+            refreshData();
+
             tfIdPengguna.clear();
             tfNamaPengguna.clear();
             tfEmail.clear();
-            DialogHelper.tampilkanAlert(Alert.AlertType.INFORMATION,
-                    "Berhasil", "Pengguna berhasil didaftarkan.");
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.INFORMATION,
+                    "Berhasil",
+                    "Pengguna berhasil didaftarkan."
+            );
+
         } catch (IllegalArgumentException e) {
-            DialogHelper.tampilkanAlert(Alert.AlertType.WARNING, "Periksa input", e.getMessage());
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.ERROR,
+                    "Kesalahan",
+                    e.getMessage()
+            );
         }
     }
 
+    // ==============================
+    // CATAT AKTIVITAS
+    // ==============================
+
     @FXML
-    private void handleCatatAktivitas(ActionEvent event) {
-        Pengguna pengguna = cbPenggunaAktivitas.getValue();
-        Latihan latihan = cbLatihanAktivitas.getValue();
+    private void handleCatatAktivitas() {
+
+        Pengguna pengguna =
+                cbPenggunaAktivitas.getValue();
+
+        Latihan latihan =
+                cbLatihanAktivitas.getValue();
+
         if (pengguna == null || latihan == null) {
-            DialogHelper.tampilkanAlert(Alert.AlertType.WARNING,
-                    "Data belum lengkap", "Pilih pengguna dan latihan terlebih dahulu.");
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.WARNING,
+                    "Peringatan",
+                    "Pilih pengguna dan latihan terlebih dahulu."
+            );
+
             return;
         }
+
         try {
-            String hasil = transaksi.catatLatihan(pengguna, latihan);
-            taRiwayat.appendText(hasil);
-            DialogHelper.tampilkanAlert(Alert.AlertType.INFORMATION, "Transaksi berhasil", hasil);
+
+            String hasil = transaksi.catatLatihan(
+                    pengguna,
+                    latihan
+            );
+
+            taRiwayat.appendText(
+                    hasil + System.lineSeparator()
+                            + "--------------------------"
+                            + System.lineSeparator()
+            );
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.INFORMATION,
+                    "Berhasil",
+                    "Aktivitas berhasil dicatat."
+            );
+
         } catch (RuntimeException e) {
-            DialogHelper.tampilkanAlert(Alert.AlertType.ERROR, "Gagal mencatat", e.getMessage());
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.ERROR,
+                    "Kesalahan",
+                    e.getMessage()
+            );
         }
     }
 
+    // ==============================
+    // SIMPAN DATA
+    // ==============================
+
     @FXML
-    private void handleSimpanData(ActionEvent event) {
+    private void handleSimpanData() {
+
         try {
-            fitTrack.simpanData("data_fittrack.dat");
-            DialogHelper.tampilkanAlert(Alert.AlertType.INFORMATION,
-                    "Data tersimpan", "Data berhasil disimpan ke data_fittrack.dat.");
+
+            fitTrack.simpanData(
+                    "data_fittrack.dat"
+            );
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.INFORMATION,
+                    "Berhasil",
+                    "Data berhasil disimpan."
+            );
+
         } catch (IOException e) {
-            DialogHelper.tampilkanAlert(Alert.AlertType.ERROR, "Gagal menyimpan", e.getMessage());
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.ERROR,
+                    "Kesalahan Penyimpanan",
+                    e.getMessage()
+            );
         }
     }
 
+    // ==============================
+    // MUAT DATA
+    // ==============================
+
     @FXML
-    private void handleMuatData(ActionEvent event) {
+    private void handleMuatData() {
+
         try {
-            fitTrack.muatData("data_fittrack.dat");
+
+            fitTrack.muatData(
+                    "data_fittrack.dat"
+            );
+
             refreshData();
-            DialogHelper.tampilkanAlert(Alert.AlertType.INFORMATION,
-                    "Data dimuat", "Data berhasil dimuat.");
-        } catch (IOException | ClassNotFoundException e) {
-            DialogHelper.tampilkanAlert(Alert.AlertType.ERROR, "Gagal memuat", e.getMessage());
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.INFORMATION,
+                    "Berhasil",
+                    "Data berhasil dimuat."
+            );
+
+        } catch (IOException
+                | ClassNotFoundException e) {
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.ERROR,
+                    "Kesalahan Memuat Data",
+                    e.getMessage()
+            );
         }
     }
 
+    // ==============================
+    // MUAT LOG AKTIVITAS
+    // ==============================
+
     @FXML
-    private void handleMuatLog(ActionEvent event) {
-        Path path = Path.of("log_aktivitas.txt");
+    private void handleMuatLog() {
+
         try {
+
+            Path path = Path.of("log_aktivitas.txt");
+
             if (!Files.exists(path)) {
-                taRiwayat.setText("Belum ada file log aktivitas.");
+
+                DialogHelper.tampilkanAlert(
+                        Alert.AlertType.INFORMATION,
+                        "Informasi",
+                        "File log aktivitas belum tersedia."
+                );
+
                 return;
             }
-            taRiwayat.setText(Files.readString(path));
+
+            String isiLog = Files.readString(path);
+
+            taRiwayat.setText(isiLog);
+
         } catch (IOException e) {
-            DialogHelper.tampilkanAlert(Alert.AlertType.ERROR, "Gagal membaca log", e.getMessage());
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.ERROR,
+                    "Kesalahan Membaca Log",
+                    e.getMessage()
+            );
         }
     }
 
-    @FXML
-    private void handlePilihJenisDenganDialog(ActionEvent event) {
-        Optional<String> pilihan = DialogHelper.pilihOpsi(
-                "Pilih jenis latihan", "Jenis latihan:",
-                List.of("Kardio", "Kekuatan", "Fleksibilitas"));
-        pilihan.ifPresent(cbJenisLatihan::setValue);
-    }
+    // ==============================
+    // PILIH JENIS LATIHAN
+    // ==============================
 
     @FXML
-    private void handleEditCatatan(ActionEvent event) {
-        Latihan pilihan = lvLatihan.getSelectionModel().getSelectedItem();
+    private void handlePilihJenisDenganDialog() {
+
+        Optional<String> pilihan =
+                DialogHelper.pilihOpsi(
+                        "Pilih Jenis Latihan",
+                        "Silakan pilih jenis latihan:",
+                        List.of(
+                                "Kardio",
+                                "Kekuatan",
+                                "Fleksibilitas"
+                        )
+                );
+
+        pilihan.ifPresent(
+                cbJenisLatihan::setValue
+        );
+    }
+
+    // ==============================
+    // EDIT CATATAN
+    // ==============================
+
+    @FXML
+    private void handleEditCatatan() {
+
+        Latihan pilihan =
+                lvLatihan.getSelectionModel().getSelectedItem();
+
         if (pilihan == null) {
-            DialogHelper.tampilkanAlert(Alert.AlertType.WARNING,
-                    "Belum memilih", "Pilih latihan terlebih dahulu.");
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.WARNING,
+                    "Peringatan",
+                    "Pilih latihan terlebih dahulu."
+            );
+
             return;
         }
-        DialogHelper.inputTeks("Ubah catatan", "Masukkan catatan:", pilihan.getCatatan())
-                .ifPresent(pilihan::setCatatan);
-        lvLatihan.refresh();
+
+        DialogHelper.inputTeks(
+                "Edit Catatan",
+                "Masukkan catatan latihan:",
+                pilihan.getCatatan() == null
+                        ? ""
+                        : pilihan.getCatatan()
+        ).ifPresent(catatan -> {
+
+            pilihan.setCatatan(catatan);
+
+            refreshData();
+
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.INFORMATION,
+                    "Berhasil",
+                    "Catatan berhasil diperbarui."
+            );
+        });
     }
 
+    // ==============================
+    // LOGOUT
+    // ==============================
+
     @FXML
-    private void handleLogout(ActionEvent event) {
-        if (DialogHelper.konfirmasi("Keluar", "Apakah kamu yakin ingin logout?")) {
-            aksiLogout.accept(null);
+    private void handleLogout() {
+
+        boolean konfirmasi = DialogHelper.konfirmasi(
+                "Konfirmasi Logout",
+                "Apakah Anda yakin ingin keluar?"
+        );
+
+        if (konfirmasi) {
+            aksiLogout.run();
         }
     }
 
+    // ==============================
+    // RESET FORM LATIHAN
+    // ==============================
+
     private void resetFormLatihan() {
+
         tfNamaLatihan.clear();
         tfDurasi.clear();
-        cbJenisLatihan.getSelectionModel().clearSelection();
-        cbIntensitas.getSelectionModel().clearSelection();
+        cbJenisLatihan.setValue(null);
+        cbIntensitas.setValue(null);
+        tfDetailJenis.clear();
+        tfNilaiJenis.clear();
         dpTanggalTarget.setValue(null);
         taCatatan.clear();
         chkFavorit.setSelected(false);

@@ -1,4 +1,4 @@
-package com.mycompany.fittracks;
+package com.mycompany.fittracks.model;
 
 public interface DapatDiberiTarget {
     void tampilkanTarget();

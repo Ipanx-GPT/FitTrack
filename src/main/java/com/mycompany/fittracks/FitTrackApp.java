@@ -1,105 +1,133 @@
 package com.mycompany.fittracks;
 
+import com.mycompany.fittracks.model.Pengguna;
+import com.mycompany.fittracks.model.LatihanKekuatan;
+import com.mycompany.fittracks.model.LatihanKardio;
+import com.mycompany.fittracks.model.LatihanFleksibilitas;
+import com.mycompany.fittracks.model.FitTrack;
+import com.mycompany.fittracks.view.DialogHelper;
+import com.mycompany.fittracks.controller.DashboardController;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
 import javafx.scene.layout.GridPane;
 import javafx.stage.Stage;
+import com.mycompany.fittracks.controller.LoginController;
 
 public class FitTrackApp extends Application {
+
     private final FitTrack fitTrack = new FitTrack();
     private Stage stage;
 
     @Override
     public void start(Stage primaryStage) {
-        this.stage = primaryStage;
+        stage = primaryStage;
+
         try {
             fitTrack.muatData("data_fittrack.dat");
+        } catch (FileNotFoundException e) {
+            isiDataAwal();
         } catch (IOException | ClassNotFoundException e) {
-            System.err.println("Data awal belum dapat dimuat: " + e.getMessage());
+            DialogHelper.tampilkanAlert(Alert.AlertType.ERROR,
+                    "Gagal memuat data", e.getMessage());
+            isiDataAwal();
         }
+
         tampilkanLogin();
     }
 
-    private void tampilkanLogin() {
-        Label judul = new Label("FITTRACK");
-        judul.setStyle("-fx-font-size: 28px; -fx-font-weight: bold;");
+    private void isiDataAwal() {
+        fitTrack.tambahLatihan(new LatihanKekuatan(
+                "Bench Press", 30, "Tinggi", "Dada", 40));
+        fitTrack.tambahLatihan(new LatihanKardio(
+                "Lari Pagi", 25, "Sedang", "Lari", 3.0));
+        fitTrack.tambahLatihan(new LatihanFleksibilitas(
+                "Yoga", 20, "Rendah", "Yoga", 8));
+        fitTrack.tambahLatihan(new LatihanKekuatan(
+                "Squat", 20, "Sedang", "Kaki", 25));
+        fitTrack.tambahLatihan(new LatihanKardio(
+                "Bersepeda", 45, "Sedang", "Sepeda", 10.5));
 
-        TextField tfId = new TextField();
-        tfId.setPromptText("Masukkan ID pengguna");
-        TextField tfNama = new TextField();
-        tfNama.setPromptText("Masukkan nama pengguna");
+        fitTrack.tambahPengguna(new Pengguna("FT001", "Irfan Ahmad"));
+        fitTrack.tambahPengguna(new Pengguna("FT002", "Nadia Putri"));
+        fitTrack.tambahPengguna(new Pengguna("FT003", "Rian Saputra"));
+    }
+    
+    
+private void tampilkanLogin() {
+    try {
+        FXMLLoader loader = new FXMLLoader(
+                getClass().getResource(
+                        "/com/mycompany/fittracks/view/LoginView.fxml"));
 
-        Button btnMasuk = new Button("Masuk");
-        btnMasuk.setDefaultButton(true);
-        btnMasuk.setOnAction(e -> {
-            String id = tfId.getText().trim();
-            String nama = tfNama.getText().trim();
-            if (id.isEmpty() || nama.isEmpty()) {
-                DialogHelper.tampilkanAlert(Alert.AlertType.WARNING,
-                        "Data belum lengkap", "ID dan nama wajib diisi.");
-                return;
-            }
+        Parent root = loader.load();
 
-            Pengguna pengguna = fitTrack.cariPengguna(id);
-            if (pengguna == null) {
-                try {
-                    pengguna = new Pengguna(id, nama);
-                    fitTrack.tambahPengguna(pengguna);
-                } catch (IllegalArgumentException ex) {
-                    DialogHelper.tampilkanAlert(Alert.AlertType.ERROR, "Login gagal", ex.getMessage());
-                    return;
-                }
-            } else if (!pengguna.getNama().equalsIgnoreCase(nama)) {
-                DialogHelper.tampilkanAlert(Alert.AlertType.ERROR,
-                        "Login gagal", "Nama tidak sesuai dengan ID yang terdaftar.");
-                return;
-            }
-            tampilkanDashboard(pengguna);
-        });
-
-        GridPane form = new GridPane();
-        form.setHgap(10);
-        form.setVgap(12);
-        form.add(judul, 0, 0, 2, 1);
-        form.add(new Label("ID Pengguna"), 0, 1);
-        form.add(tfId, 1, 1);
-        form.add(new Label("Nama"), 0, 2);
-        form.add(tfNama, 1, 2);
-        form.add(btnMasuk, 1, 3);
-        form.setStyle("-fx-padding: 35; -fx-background-color: white;");
+        LoginController controller = loader.getController();
+        controller.setData(fitTrack, this::tampilkanDashboard);
 
         stage.setTitle("FITTRACK - Login");
-        stage.setScene(new Scene(form, 440, 280));
+        stage.setScene(new Scene(root, 400, 450));
+        stage.centerOnScreen();
         stage.show();
+
+    } catch (IOException e) {
+        DialogHelper.tampilkanAlert(
+                Alert.AlertType.ERROR,
+                "Gagal membuka login",
+                e.getMessage());
+        e.printStackTrace();
     }
+}
+
 
     private void tampilkanDashboard(Pengguna pengguna) {
         try {
             FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/com/mycompany/fittracks/DashboardView.fxml"));
+                    getClass().getResource(
+                            "/com/mycompany/fittracks/view/DashboardView.fxml"));
             Parent root = loader.load();
             DashboardController controller = loader.getController();
-            controller.setData(fitTrack, pengguna, this::tampilkanLogin);
+            controller.setData(fitTrack, pengguna, this::logout);
             stage.setTitle("FITTRACK - Dashboard");
             stage.setScene(new Scene(root, 1100, 760));
+            stage.setMinWidth(900);
+            stage.setMinHeight(650);
             stage.centerOnScreen();
+        } catch (IOException | RuntimeException e) {
+            e.printStackTrace();
+            
+            DialogHelper.tampilkanAlert(
+                    Alert.AlertType.ERROR,
+                    "Gagal membuka dashboard",
+                    e.toString()
+            );
+}
+    }
+
+    private void logout() {
+        simpanData();
+        tampilkanLogin();
+    }
+
+    private void simpanData() {
+        try {
+            fitTrack.simpanData("data_fittrack.dat");
         } catch (IOException e) {
             DialogHelper.tampilkanAlert(Alert.AlertType.ERROR,
-                    "Gagal membuka dashboard", e.getMessage());
+                    "Gagal menyimpan data", e.getMessage());
         }
     }
 
     @Override
     public void stop() {
-        try {
-            fitTrack.simpanData("data_fittrack.dat");
-        } catch (IOException e) {
-            System.err.println("Gagal menyimpan data: " + e.getMessage());
-        }
+        simpanData();
     }
 
     public static void main(String[] args) {
